@@ -24,13 +24,13 @@ public class AiManager {
      */
     public String doChat(String message){
         OpenAIClient client = OpenAIOkHttpClient.builder()
-                .apiKey("accessKey")
+                .apiKey("apiKey")
                 .baseUrl("url")
                 .build();
 
         ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
                 .addUserMessage(message)
-                .model("qwen3.8-max")
+                .model("deepseek-v4.1-flash-1017")
                 .build();
 
         try {

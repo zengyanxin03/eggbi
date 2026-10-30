@@ -344,6 +344,16 @@ public class ChartController {
         userInput.append("原始数据:").append("\n")
                 .append(result);
 
+        Chart chart = new Chart();
+        chart.setName(name);
+        chart.setGoal(goal);
+        chart.setChartData(result);
+        chart.setChartType(chartType);
+        chart.setStatus("running");
+        chart.setUserId(loginUser.getId());
+        boolean saveResult = chartService.save(chart);
+        ThrowUtils.throwIf(!saveResult,ErrorCode.SYSTEM_ERROR,"图表保存失败");
+
 
         // 获取AI的回答
         String content = aiManager.doChat(userInput.toString());
@@ -356,17 +366,18 @@ public class ChartController {
         String genResult = splits[2].trim();
 
         // 添加到数据库
-        Chart chart = new Chart();
-        chart.setName(name);
-        chart.setGoal(goal);
-        chart.setChartData(result);
-        chart.setChartType(chartType);
-        chart.setGenChart(genChart);
-        chart.setGenResult(genResult);
+        Chart updateChartResult = new Chart();
+        updateChartResult.setId(chart.getId());
+        // todo 建议状态为枚举值
+        updateChartResult.setStatus("succeed");
+        updateChartResult.setGenChart(genChart);
+        updateChartResult.setGenResult(genResult);
         chart.setUserId(loginUser.getId());
-        boolean saveResult = chartService.save(chart);
-        ThrowUtils.throwIf(!saveResult,ErrorCode.SYSTEM_ERROR,"图表保存失败");
-
+        boolean updateResult = chartService.updateById(updateChartResult);
+        if(!updateResult){
+            handleChartUpdateError(chart.getId(), "更新图表成功状态失败");
+        }
+        ThrowUtils.throwIf(!updateResult,ErrorCode.OPERATION_ERROR,"图表状态更改失败");
         BiResponse biResponse = new BiResponse();
         biResponse.setGenChart(genChart);
         biResponse.setGenResult(genResult);
